@@ -21,22 +21,25 @@ import android.widget.ProgressBar;
 
 /**
  * Καθαρά Χέρια® – εφαρμογή Android.
- * Ανοίγει την εφαρμογή web (kathara-xeria-app.blogspot.com) μέσα σε WebView.
- * Οι σελίδες του greensoap.gr και η πληρωμή της Viva ανοίγουν μέσα στην εφαρμογή.
+ * Ανοίγει την εφαρμογή web (app.greensoap.gr) μέσα σε WebView.
+ * Οι σελίδες του greensoap.gr και οι πληρωμές της Stripe ανοίγουν μέσα στην εφαρμογή.
  * Τηλέφωνο, email, WhatsApp, Viber, χάρτες και social ανοίγουν στις αντίστοιχες εφαρμογές του κινητού.
  */
 public class MainActivity extends Activity {
 
-    private static final String START_URL = "https://kathara-xeria-app.blogspot.com/";
+    private static final String START_URL = "https://app.greensoap.gr/";
     private static final String OFFLINE_URL = "file:///android_asset/offline.html";
 
     /** Domains που ανοίγουν μέσα στην εφαρμογή. */
     private static final String[] INSIDE = {
             "kathara-xeria-app.blogspot.com",
             "greensoap.gr",
-            "vivapayments.com",
-            "vivawallet.com",
-            "viva.com",
+            "greensoap-app.pages.dev",
+            "checkout.stripe.com",
+            "buy.stripe.com",
+            "donate.stripe.com",
+            "js.stripe.com",
+            "hooks.stripe.com",
             "script.google.com",
             "script.googleusercontent.com",
             "d2j6dbq0eux0bg.cloudfront.net",
@@ -129,6 +132,10 @@ public class MainActivity extends Activity {
         if ((scheme.equals("http") || scheme.equals("https")) && isInside(uri)) {
             return false;
         }
+        // Κατά την πληρωμή (Stripe) η τράπεζα μπορεί να ανοίξει δική της σελίδα 3D Secure: μένει μέσα στην εφαρμογή.
+        if ((scheme.equals("http") || scheme.equals("https")) && inPayment()) {
+            return false;
+        }
         if (scheme.equals("file")) {
             return false;
         }
@@ -149,6 +156,13 @@ public class MainActivity extends Activity {
             // καμία εφαρμογή για αυτό το link
         }
         return true;
+    }
+
+    private boolean inPayment() {
+        String cur = web != null ? web.getUrl() : null;
+        if (cur == null) return false;
+        String h = Uri.parse(cur).getHost();
+        return h != null && (h.equals("stripe.com") || h.endsWith(".stripe.com"));
     }
 
     private boolean isInside(Uri uri) {
